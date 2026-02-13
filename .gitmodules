@@ -1,0 +1,9 @@
+[submodule "components/cupcake"]
+	path = components/cupcake
+	url = https://github.com/Nixy4/cupcake.git
+[submodule "components/interface-embedded"]
+	path = components/interface-embedded
+	url = https://github.com/Nixy4/interface-embedded.git
+[submodule "components/wrapper-esp32"]
+	path = components/wrapper-esp32
+	url = https://github.com/Nixy4/wrapper-esp32.git

@@ -53,6 +53,11 @@ Task board_init("board_init", [](void *) {}, nullptr, 8192, 5);
 
 
 #include "hal-impl.hpp"
+#include "osal/osal.hpp"
+#include "logger/logger.hpp"
+
+ifce::os::Thread t1;
+ifce::log::Logger l1("app","main");
 
 extern "C" void app_main()
 {

@@ -23,19 +23,21 @@ Task board_init("board_init", [](void *)
 #include "board/m5stack/tab5.hpp"
 using namespace wrapper;
 Task board_init("board_init", [](void *)
-                {
-  M5StackTab5& board = M5StackTab5::GetInstance();
-  
-  board.Init();
-  board.SetDisplayBacklight(true);
-  board.SetDisplayBrightness(80);
+{
+    M5StackTab5& board = M5StackTab5::GetInstance();
+    
+    board.Init(0);
+    // board.SetDisplayBacklight(true);
+    // board.SetDisplayBrightness(80);
 
-  board.GetLvglPort().Lock(0);
-  lv_obj_t* scr = lv_scr_act();
-  lv_obj_t* label = lv_label_create(scr);
-  lv_label_set_text(label, "Hello, M5Stack Tab5!");
-  lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
-  board.GetLvglPort().Unlock(); }, nullptr, 8192, 5);
+    // board.GetLvglPort().Lock(0);
+    // lv_obj_t* scr = lv_scr_act();
+    // lv_obj_t* label = lv_label_create(scr);
+    // lv_label_set_text(label, "Hello, M5Stack Tab5!");
+    // lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
+    // board.GetLvglPort().Unlock(); 
+    
+}, nullptr, 8192, 5);
 
 #elif CONFIG_WRAPPER_ESP32_BOARD_M5STACK_CARDPUTER
 #include "board/m5stack/cardputer.hpp"
@@ -51,13 +53,8 @@ using namespace wrapper;
 Task board_init("board_init", [](void *) {}, nullptr, 8192, 5);
 #endif
 
-
-#include "hal-impl.hpp"
 #include "osal/osal.hpp"
 #include "logger/logger.hpp"
-
-ifce::os::Thread t1;
-ifce::log::Logger l1("app","main");
 
 extern "C" void app_main()
 {
@@ -69,8 +66,5 @@ extern "C" void app_main()
         err = nvs_flash_init();
     }
     ESP_ERROR_CHECK(err);
-
-    auto &hal_g_ = HalImpl::GetInstance();
-    hal_g_.BoardInit();
-    hal_g_.DisplayOn();
+    board_init.Create();
 }

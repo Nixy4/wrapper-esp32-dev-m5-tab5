@@ -3,7 +3,7 @@
 
 bool HalImpl::BoardInitImpl()
 {
-    return board_.Init();
+    return board_.Init(10);
 }
 
 bool HalImpl::BoardDeinitImpl()

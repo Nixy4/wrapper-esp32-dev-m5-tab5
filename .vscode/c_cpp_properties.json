@@ -10,7 +10,8 @@
                 "${workspaceFolder}/build/config",
                 "${workspaceFolder}/components/interface-embedded/src",
                 "${workspaceFolder}/components/wrapper-esp32/src",
-                "${workspaceFolder}/managed_components/*/include"
+                "${workspaceFolder}/managed_components/**",
+                "${workspaceFolder}/managed_components/**/include"
             ],
             "browse": {
                 "path": [

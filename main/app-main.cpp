@@ -26,16 +26,17 @@ Task board_init("board_init", [](void *)
 {
     M5StackTab5& board = M5StackTab5::GetInstance();
     
-    board.Init(0);
-    // board.SetDisplayBacklight(true);
-    // board.SetDisplayBrightness(80);
+    board.Init(2);
+    board.SetDisplayBacklight(true);
+    board.SetDisplayBrightness(80);
+    board.GetLvglPort().SetRotation(LV_DISPLAY_ROTATION_90);
 
-    // board.GetLvglPort().Lock(0);
-    // lv_obj_t* scr = lv_scr_act();
-    // lv_obj_t* label = lv_label_create(scr);
-    // lv_label_set_text(label, "Hello, M5Stack Tab5!");
-    // lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
-    // board.GetLvglPort().Unlock(); 
+    board.GetLvglPort().Lock(0);
+    lv_obj_t* scr = lv_scr_act();
+    lv_obj_t* label = lv_label_create(scr);
+    lv_label_set_text(label, "Hello, M5Stack Tab5!");
+    lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
+    board.GetLvglPort().Unlock(); 
     
 }, nullptr, 8192, 5);
 

@@ -102,7 +102,7 @@ Task u8g2_test("u8g2_test", [](void *)
     u8g2_DrawStr(&u8g2, 0, 30, "ESP-IDF 5.5");
     u8g2_SendBuffer(&u8g2);
 
-    ESP_LOGI(TAG, "u8g2 test draw done"); }, nullptr, 6144, 4);
+    ESP_LOGI(TAG, "u8g2 test draw done"); }, nullptr, 8192, 4);
 
 extern "C" void app_main()
 {

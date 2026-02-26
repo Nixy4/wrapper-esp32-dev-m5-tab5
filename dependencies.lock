@@ -154,6 +154,6 @@ direct_dependencies:
 - espressif/m5stack_core_s3
 - idf
 - jbrilha/esp_lcd_st7789
-manifest_hash: 8ae0f037ba3de917631a17260ba5721a29499e593cae5412a9f5cc550aeca920
+manifest_hash: 41fd317dd9a244068837cb1acaa86d69fcf3120a36945e766ed100156f9b5822
 target: esp32s3
 version: 2.0.0

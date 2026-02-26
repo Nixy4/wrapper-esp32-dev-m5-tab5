@@ -5,11 +5,13 @@
             "compilerPath": "${env:HOME}/.espressif/tools/riscv32-esp-elf/esp-14.2.0_20241119/riscv32-esp-elf/bin/riscv32-esp-elf-gcc",
             // "compileCommands": "${config:idf.buildPath}/compile_commands.json",
             "includePath": [
-                "${env:HOME}/esp/v5.5.1/esp-idf/components/*/include",
+                "${env:HOME}/esp/v5.5.1/esp-idf/components/**",
+                "${env:HOME}/esp/v5.5.1/esp-idf/components/**/include",
                 "${workspaceFolder}/main",
                 "${workspaceFolder}/build/config",
                 "${workspaceFolder}/components/interface-embedded/src",
                 "${workspaceFolder}/components/wrapper-esp32/src",
+                "${workspaceFolder}/components/u8g2/include",
                 "${workspaceFolder}/managed_components/**",
                 "${workspaceFolder}/managed_components/**/include"
             ],
@@ -19,7 +21,8 @@
                     "${workspaceFolder}/main",
                     "${workspaceFolder}/build/config",
                     "${workspaceFolder}/components/interface-embedded/src",
-                    "${workspaceFolder}/components/wrapper-esp32/src"
+                    "${workspaceFolder}/components/wrapper-esp32/src",
+                    "${workspaceFolder}/components/u8g2/src"
                 ],
                 "limitSymbolsToIncludedHeaders": true
             }

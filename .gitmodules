@@ -7,3 +7,6 @@
 [submodule "components/wrapper-esp32"]
 	path = components/wrapper-esp32
 	url = https://github.com/Nixy4/wrapper-esp32
+[submodule "components/u8g2"]
+	path = components/u8g2
+	url = https://github.com/Nixy4/u8g2.git

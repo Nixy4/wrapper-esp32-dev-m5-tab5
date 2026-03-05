@@ -26,22 +26,22 @@ Task board_init("board_init", [](void *)
 #include "board/m5stack/tab5.hpp"
 using namespace wrapper;
 Task board_init("board_init", [](void *)
-{
-    M5StackTab5& board = M5StackTab5::GetInstance();
-    
-    board.Init(2);
-    board.SetDisplayBacklight(true);
-    board.SetDisplayBrightness(80);
-    board.GetLvglPort().SetRotation(LV_DISPLAY_ROTATION_90);
+                {
+                    M5StackTab5 &board = M5StackTab5::GetInstance();
 
-    board.GetLvglPort().Lock(0);
-    lv_obj_t* scr = lv_scr_act();
-    lv_obj_t* label = lv_label_create(scr);
-    lv_label_set_text(label, "Hello, M5Stack Tab5!");
-    lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
-    board.GetLvglPort().Unlock(); 
-    
-}, nullptr, 8192, 5);
+                    board.Init(2);
+                    board.SetDisplayBacklight(true);
+                    board.SetDisplayBrightness(80);
+                    board.GetLvglPort().SetRotation(LV_DISPLAY_ROTATION_90);
+
+                    board.GetLvglPort().Lock(0);
+                    lv_obj_t *scr = lv_scr_act();
+                    lv_obj_t *label = lv_label_create(scr);
+                    lv_label_set_text(label, "Hello, M5Stack Tab5!");
+                    lv_obj_align(label, LV_ALIGN_CENTER, 0, 0);
+                    board.GetLvglPort().Unlock();
+                },
+                nullptr, 8192, 5);
 
 #elif CONFIG_WRAPPER_ESP32_BOARD_M5STACK_CARDPUTER
 #include "board/m5stack/cardputer.hpp"
@@ -65,7 +65,7 @@ static const char *TAG = "app-main";
 
 using namespace wrapper;
 Task u8g2_test("u8g2_test", [](void *)
-                             {
+               {
     // 最小 I2C 测试配置（请按实际接线修改）
     static u8g2_esp32_i2c_ctx_t i2c_ctx = {};
     i2c_ctx.cfg = (u8g2_esp32_i2c_config_t)U8G2_ESP32_I2C_CONFIG_DEFAULT();

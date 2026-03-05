@@ -2,11 +2,10 @@
     "configurations": [
         {
             "name": "ESP-IDF",
-            "compilerPath": "${env:HOME}/.espressif/tools/riscv32-esp-elf/esp-14.2.0_20241119/riscv32-esp-elf/bin/riscv32-esp-elf-gcc",
-            // "compileCommands": "${config:idf.buildPath}/compile_commands.json",
+            "compilerPath": "${env:HOME}/.espressif/tools/riscv32-esp-elf/esp-14.2.0_20251107/riscv32-esp-elf/bin/riscv32-esp-elf-gcc",
             "includePath": [
-                "${env:HOME}/esp/v5.5.1/esp-idf/components/**",
-                "${env:HOME}/esp/v5.5.1/esp-idf/components/**/include",
+                // "${env:HOME}/esp/esp-idf/553/components/**/",
+                "${env:HOME}/esp/esp-idf/553/components/**/include",
                 "${workspaceFolder}/main",
                 "${workspaceFolder}/build/config",
                 "${workspaceFolder}/components/interface-embedded/src",
@@ -17,7 +16,7 @@
             ],
             "browse": {
                 "path": [
-                    "${env:HOME}/esp/v5.5.1/esp-idf/components/**",
+                    "${env:HOME}/esp/esp-idf/553/components/**",
                     "${workspaceFolder}/main",
                     "${workspaceFolder}/build/config",
                     "${workspaceFolder}/components/interface-embedded/src",

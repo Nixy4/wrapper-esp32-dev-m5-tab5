@@ -130,7 +130,7 @@ dependencies:
   idf:
     source:
       type: idf
-    version: 5.5.3
+    version: 6.0.1
   jbrilha/esp_lcd_st7789:
     component_hash: 95b5a7ed16de15546d37d5ab4abce3b1d8b9ed418ec8b6d06ac8890f082e4188
     dependencies: []
@@ -154,6 +154,6 @@ direct_dependencies:
 - espressif/m5stack_core_s3
 - idf
 - jbrilha/esp_lcd_st7789
-manifest_hash: 41fd317dd9a244068837cb1acaa86d69fcf3120a36945e766ed100156f9b5822
+manifest_hash: 67c08a92a02d46f96164827fbdb965e31818379a3064f258ce0e02e454dc30d6
 target: esp32s3
-version: 2.0.0
+version: 3.0.0

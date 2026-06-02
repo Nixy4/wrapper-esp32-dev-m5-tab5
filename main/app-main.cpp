@@ -12,13 +12,27 @@
 #include <cstdlib>
 
 #include "wrapper/freertos.hpp"
-#include "wrapper/console.hpp"
 
 using namespace wrapper;
 
 #if CONFIG_WRAPPER_ESP32_BOARD_M5STACK_CORE_S3
 
 #include "board/m5stack/core-s3.hpp"
+#include "wrapper/uart.hpp"
+#include "device/m5stack_comx_lte.hpp"
+
+Logger uart_logger("conmx_lte");
+UartConfig uart_cfg(115200,
+                    UART_DATA_8_BITS,
+                    UART_PARITY_DISABLE,
+                    UART_STOP_BITS_1,
+                    UART_HW_FLOWCTRL_DISABLE,
+                    0,
+                    UART_SCLK_DEFAULT);
+UartPort uart_port(uart_logger);
+
+M5StackComXLTE lte(uart_logger);
+
 Task board_init(
     "board_init",
     [](void*)
@@ -26,6 +40,93 @@ Task board_init(
         M5StackCoreS3& board = M5StackCoreS3::GetInstance();
         board.Init();
         board.GetLvglPort().Test();
+
+        if (!uart_port.Init(UART_NUM_1, uart_cfg, GPIO_NUM_17, GPIO_NUM_18))
+        {
+            ESP_LOGE("comx_test", "UartPort::Init failed");
+            return;
+        }
+
+        if (!lte.Init(uart_port))
+        {
+            ESP_LOGE("comx_test", "M5StackComXLTE::Init failed");
+            return;
+        }
+
+        static const char* TAG = "comx_test";
+
+        // 关闭回显，便于解析响应
+        lte.SetEchoMode(false);
+
+        // AT 基础连通测试
+        if (lte.Test())
+            ESP_LOGI(TAG, "AT: OK");
+        else
+        {
+            ESP_LOGW(TAG, "AT: no response, abort");
+            return;
+        }
+
+        if (lte.ResetDefaultConfiguration())
+            ESP_LOGI(TAG, "ATZ: OK");
+        else
+            ESP_LOGW(TAG, "ATZ: failed");
+
+        // 复位后回显被恢复，再次关闭
+        lte.SetEchoMode(false);
+
+        // 设备信息
+        std::string info;
+        if (lte.GetProductInfo(info))
+            ESP_LOGI(TAG, "ProductInfo: %s", info.c_str());
+        else
+            ESP_LOGW(TAG, "GetProductInfo failed");
+
+        if (lte.GetManufacturer(info))
+            ESP_LOGI(TAG, "Manufacturer: %s", info.c_str());
+        else
+            ESP_LOGW(TAG, "GetManufacturer failed");
+
+        if (lte.GetModel(info))
+            ESP_LOGI(TAG, "Model: %s", info.c_str());
+        else
+            ESP_LOGW(TAG, "GetModel failed");
+
+        if (lte.GetRevision(info))
+            ESP_LOGI(TAG, "Revision: %s", info.c_str());
+        else
+            ESP_LOGW(TAG, "GetRevision failed");
+
+        if (lte.GetIMEI(info))
+            ESP_LOGI(TAG, "IMEI: %s", info.c_str());
+        else
+            ESP_LOGW(TAG, "GetIMEI failed");
+
+        if (lte.GetCapabilities(info))
+            ESP_LOGI(TAG, "Capabilities: %s", info.c_str());
+        else
+            ESP_LOGW(TAG, "GetCapabilities failed");
+
+        // 波特率配置（写入 Flash，需谨慎；此处仅作 API 验证，保持原速率）
+        if (lte.SetFixedBaudRate(115200))
+            ESP_LOGI(TAG, "SetFixedBaudRate(115200): OK");
+        else
+            ESP_LOGW(TAG, "SetFixedBaudRate failed");
+
+        // 自动应答：禁用（0 响铃）
+        if (lte.SetAutoAnswer(0))
+            ESP_LOGI(TAG, "SetAutoAnswer(0): OK");
+        else
+            ESP_LOGW(TAG, "SetAutoAnswer failed");
+
+        // 按号码呼叫测试
+        ESP_LOGI(TAG, "拨打号码 18581480805 ...");
+        if (lte.DialNumber("18581480805"))
+            ESP_LOGI(TAG, "DialNumber: 呼叫已发起");
+        else
+            ESP_LOGW(TAG, "DialNumber: 呼叫失败");
+
+        ESP_LOGI(TAG, "ComX LTE API test done");
     },
     nullptr,
     8192,
@@ -58,6 +159,9 @@ Task board_init(
 
 #elif CONFIG_WRAPPER_ESP32_BOARD_M5STACK_CARDPUTER
 #include "board/m5stack/cardputer.hpp"
+#include "device/m5stack_comx_lte.hpp"
+
+static const char* TAG_LTE = "lte_test";
 
 Task board_init(
     "board_init",
@@ -65,65 +169,54 @@ Task board_init(
     {
         M5StackCardputer& board = M5StackCardputer::GetInstance();
         board.Init();
+
+        // --- M5Stack ComX LTE 模块测试 ---
+        // Grove 端口: TX=GPIO1, RX=GPIO2，波特率 115200
+        static Logger lte_logger("lte", "comx");
+        static UartPort uart_port(lte_logger);
+
+        UartConfig uart_cfg(115200, UART_DATA_8_BITS, UART_PARITY_DISABLE, UART_STOP_BITS_1,
+                            UART_HW_FLOWCTRL_DISABLE, 0, UART_SCLK_DEFAULT);
+
+        if (!uart_port.Init(UART_NUM_1, uart_cfg, GPIO_NUM_1, GPIO_NUM_2))
+        {
+            ESP_LOGE(TAG_LTE, "UartPort::Init failed");
+            return;
+        }
+
+        static M5StackComXLTE lte(lte_logger);
+        if (!lte.Init(uart_port))
+        {
+            ESP_LOGE(TAG_LTE, "M5StackComXLTE::Init failed");
+            return;
+        }
+
+        lte.SetEchoMode(false);
+
+        if (lte.Test())
+            ESP_LOGI(TAG_LTE, "AT: OK");
+        else
+            ESP_LOGW(TAG_LTE, "AT: no response");
+
+        std::string info;
+        if (lte.GetManufacturer(info))
+            ESP_LOGI(TAG_LTE, "Manufacturer: %s", info.c_str());
+
+        if (lte.GetModel(info))
+            ESP_LOGI(TAG_LTE, "Model: %s", info.c_str());
+
+        if (lte.GetRevision(info))
+            ESP_LOGI(TAG_LTE, "Revision: %s", info.c_str());
+
+        if (lte.GetIMEI(info))
+            ESP_LOGI(TAG_LTE, "IMEI: %s", info.c_str());
+
+        if (lte.GetCapabilities(info))
+            ESP_LOGI(TAG_LTE, "Capabilities: %s", info.c_str());
     },
     nullptr,
     8192,
     5);
-#endif
-
-#if 0
-
-#include "u8g2.h"
-#include "u8g2_port_esp32_hw_i2c.h"
-
-u8g2_t u8g2;
-static const char* TAG = "app-main";
-
-using namespace wrapper;
-Task u8g2_test(
-    "u8g2_test",
-    [](void*)
-    {
-        // 最小 I2C 测试配置（请按实际接线修改）
-        static u8g2_esp32_i2c_ctx_t i2c_ctx = {};
-        i2c_ctx.cfg = (u8g2_esp32_i2c_config_t)U8G2_ESP32_I2C_CONFIG_DEFAULT();
-        i2c_ctx.cfg.i2c_port = I2C_NUM_1;
-        i2c_ctx.cfg.sda_pin = GPIO_NUM_5;
-        i2c_ctx.cfg.scl_pin = GPIO_NUM_6;
-        i2c_ctx.cfg.clk_hz = 400000;
-        i2c_ctx.cfg.dev_addr_7bit = 0x3C;
-        i2c_ctx.cfg.timeout_ms = 1000;
-        i2c_ctx.cfg.reset_pin = U8G2_ESP32_PIN_UNUSED;
-
-        esp_err_t set_ctx_err = u8g2_esp32_i2c_set_default_context(&i2c_ctx);
-        if (set_ctx_err != ESP_OK)
-        {
-            ESP_LOGE(TAG, "u8g2_esp32_i2c_set_default_context failed: %s",
-                     esp_err_to_name(set_ctx_err));
-            return;
-        }
-
-        u8g2_Setup_ssd1306_i2c_128x64_noname_f(&u8g2, U8G2_R0, u8x8_byte_esp32_hw_i2c,
-                                               u8x8_gpio_and_delay_esp32_i2c);
-
-        // u8g2 的 I2C 地址使用 8bit 形式（7bit 左移 1）
-        u8x8_SetI2CAddress(&u8g2.u8x8, (uint8_t)(i2c_ctx.cfg.dev_addr_7bit << 1));
-
-        u8g2_InitDisplay(&u8g2);
-        u8g2_SetPowerSave(&u8g2, 0);
-
-        u8g2_ClearBuffer(&u8g2);
-        u8g2_SetFont(&u8g2, u8g2_font_ncenB08_tr);
-        u8g2_DrawStr(&u8g2, 0, 14, "U8G2 I2C OK");
-        u8g2_DrawStr(&u8g2, 0, 30, "ESP-IDF 5.5");
-        u8g2_SendBuffer(&u8g2);
-
-        ESP_LOGI(TAG, "u8g2 test draw done");
-    },
-    nullptr,
-    8192,
-    4);
-
 #endif
 
 extern "C" void app_main()
@@ -137,60 +230,5 @@ extern "C" void app_main()
     }
     ESP_ERROR_CHECK(err);
 
-    // 保留旧逻辑
     board_init.Create();
-
-    // --- Console wrapper test ---
-    static Task console_test(
-        "console_test",
-        [](void*)
-        {
-            static Console console;
-
-            ConsolePeripheralConfigUsbSerialJtag periph;
-            ConsoleConfig cfg;
-            cfg.prompt = "wrapper>";
-
-            if (!console.Init(periph, cfg))
-            {
-                ESP_LOGE("console_test", "Console::Init failed");
-                vTaskDelete(nullptr);
-                return;
-            }
-
-            console.RegisterHelpCommand();
-
-            console.RegisterCommand(ConsoleCommand("echo", "echo arguments back", "[args...]",
-                                                   [](int argc, char** argv) -> int
-                                                   {
-                                                       for (int i = 1; i < argc; ++i)
-                                                       {
-                                                           std::printf("%s%s", argv[i],
-                                                                       (i + 1 < argc) ? " " : "\n");
-                                                       }
-                                                       if (argc <= 1)
-                                                       {
-                                                           std::printf("\n");
-                                                       }
-                                                       return 0;
-                                                   }));
-
-            console.RegisterCommand(ConsoleCommand(
-                "heap", "print free heap size", nullptr,
-                [](int, char**) -> int
-                {
-                    std::printf("free heap: %lu bytes\n",
-                                static_cast<unsigned long>(esp_get_free_heap_size()));
-                    return 0;
-                }));
-
-            if (!console.Start())
-            {
-                ESP_LOGE("console_test", "Console::Start failed");
-            }
-
-            vTaskDelete(nullptr);
-        },
-        nullptr, 8192, 4);
-    console_test.Create();
 }

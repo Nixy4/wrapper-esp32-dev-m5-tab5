@@ -13,6 +13,8 @@ if [ -f "$CRBOARD_FILE" ]; then
     case "$CURRENT_ID" in
         cs3) CURRENT_NAME="M5Stack Core S3" ;;
         t5)  CURRENT_NAME="M5Stack Tab5" ;;
+        cpt) CURRENT_NAME="M5Stack Cardputer" ;;
+        xiao) CURRENT_NAME="Seeed Studio XIAO ESP32S3 Sense" ;;
         *)   CURRENT_NAME="未知 ($CURRENT_ID)" ;;
     esac
     echo "当前开发板: $CURRENT_NAME"
@@ -25,10 +27,12 @@ echo "----------------------------------------"
 echo "请选择要切换的开发板:"
 echo "  1) M5Stack Core S3 (cs3)"
 echo "  2) M5Stack Tab5 (t5)"
+echo "  3) M5Stack Cardputer (cpt)"
+echo "  4) Seeed Studio XIAO ESP32S3 Sense (xiao)"
 echo "  q) 退出"
 echo ""
 
-read -p "请输入选项 [1/2/q]: " CHOICE
+read -p "请输入选项 [1/2/3/4/q]: " CHOICE
 
 case "$CHOICE" in
     1|cs3)
@@ -40,6 +44,16 @@ case "$CHOICE" in
         BOARD="t5"
         BOARD_NAME="M5Stack Tab5"
         SOURCE_CONFIG="$SCRIPT_DIR/sdkconfig-m5t5"
+        ;;
+    3|cpt)
+        BOARD="cpt"
+        BOARD_NAME="M5Stack Cardputer"
+        SOURCE_CONFIG="$SCRIPT_DIR/sdkconfig-m5cpt"
+        ;;
+    4|xiao)
+        BOARD="xiao"
+        BOARD_NAME="Seeed Studio XIAO ESP32S3 Sense"
+        SOURCE_CONFIG="$SCRIPT_DIR/sdkconfig-xiao-sense"
         ;;
     q|Q)
         echo "操作已取消"
@@ -78,6 +92,14 @@ if [ -f "$SDKCONFIG" ]; then
             t5)
                 CURRENT_CONFIG="$SCRIPT_DIR/sdkconfig-m5t5"
                 CURRENT_BOARD_NAME="M5Stack Tab5"
+                ;;
+            cpt)
+                CURRENT_CONFIG="$SCRIPT_DIR/sdkconfig-m5cpt"
+                CURRENT_BOARD_NAME="M5Stack Cardputer"
+                ;;
+            xiao)
+                CURRENT_CONFIG="$SCRIPT_DIR/sdkconfig-xiao-sense"
+                CURRENT_BOARD_NAME="Seeed Studio XIAO ESP32S3 Sense"
                 ;;
             *)
                 CURRENT_CONFIG=""

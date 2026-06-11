@@ -1,11 +1,12 @@
 {
     "configurations": [
         {
-            "name": "ESP-IDF",
-            "compilerPath": "${env:HOME}/.espressif/tools/riscv32-esp-elf/esp-14.2.0_20251107/riscv32-esp-elf/bin/riscv32-esp-elf-gcc",
+            "name": "ESP-IDF-ESP32S3",
+            "compilerPath": "${env:IDF_TOOLS_PATH}/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/bin/xtensa-esp32s3-elf-gcc",
+            "compileCommands": "${workspaceFolder}/build/compile_commands.json",
             "includePath": [
-                // "${env:HOME}/esp/esp-idf/553/components/**/",
-                "${env:HOME}/esp/esp-idf/553/components/**/include",
+                "${env:IDF_PATH}/components/**",
+                "${env:IDF_PATH}/components/**/include",
                 "${workspaceFolder}/main",
                 "${workspaceFolder}/build/config",
                 "${workspaceFolder}/components/interface-embedded/src",
@@ -16,7 +17,34 @@
             ],
             "browse": {
                 "path": [
-                    "${env:HOME}/esp/esp-idf/553/components/**",
+                    "${env:IDF_PATH}/components",
+                    "${workspaceFolder}/main",
+                    "${workspaceFolder}/build/config",
+                    "${workspaceFolder}/components/interface-embedded/src",
+                    "${workspaceFolder}/components/wrapper-esp32/src",
+                    "${workspaceFolder}/components/u8g2/src"
+                ],
+                "limitSymbolsToIncludedHeaders": true
+            }
+        },
+        {
+            "name": "ESP-IDF-ESP32P4",
+            "compilerPath": "${env:IDF_TOOLS_PATH}/tools/riscv32-esp-elf/esp-15.2.0_20251204/riscv32-esp-elf/bin/riscv32-esp-elf-gcc",
+            "compileCommands": "${workspaceFolder}/build/compile_commands.json",
+            "includePath": [
+                "${env:IDF_PATH}/components/**",
+                "${env:IDF_PATH}/components/**/include",
+                "${workspaceFolder}/main",
+                "${workspaceFolder}/build/config",
+                "${workspaceFolder}/components/interface-embedded/src",
+                "${workspaceFolder}/components/wrapper-esp32/src",
+                "${workspaceFolder}/components/u8g2/include",
+                "${workspaceFolder}/managed_components/**",
+                "${workspaceFolder}/managed_components/**/include"
+            ],
+            "browse": {
+                "path": [
+                    "${env:IDF_PATH}/components",
                     "${workspaceFolder}/main",
                     "${workspaceFolder}/build/config",
                     "${workspaceFolder}/components/interface-embedded/src",
